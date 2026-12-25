@@ -1,4 +1,5 @@
 import logging
+from enum import Enum
 from typing import List, Optional
 
 from google_play_scraper import GooglePlayClient, Collection, Category, Age, Sort
@@ -33,6 +34,19 @@ logging.basicConfig(
 logging.getLogger('asyncio').setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
+
+
+class ReviewSort(str, Enum):
+    NEWEST = "NEWEST"
+    RATING = "RATING"
+    HELPFULNESS = "HELPFULNESS"
+
+
+REVIEW_SORT_MAP = {
+    ReviewSort.NEWEST: Sort.NEWEST,
+    ReviewSort.RATING: Sort.RATING,
+    ReviewSort.HELPFULNESS: Sort.HELPFULNESS,
+}
 
 
 @mcp.tool(
@@ -97,7 +111,7 @@ async def get_google_play_categories() -> List[str]:
 )
 async def get_google_play_sort_orders() -> List[str]:
     """Get list of available sort orders for reviews"""
-    return [s.name for s in Sort]
+    return [s.value for s in ReviewSort]
 
 
 @mcp.tool(
@@ -330,7 +344,7 @@ async def google_play_reviews(
         country: str,
         language: str,
         app_id: str,
-        sort: Sort = Sort.NEWEST,
+        sort: ReviewSort = ReviewSort.NEWEST,
         num: int = 100,
         filter_rating: Optional[int] = None,
         continuation_token: Optional[str] = None
@@ -349,6 +363,7 @@ async def google_play_reviews(
     if filter_rating is not None and (filter_rating < 1 or filter_rating > 5):
         raise ValueError(f"Invalid filter_rating: {filter_rating}. Must be between 1 and 5")
 
+    client_sort = REVIEW_SORT_MAP[sort]
     max_retries = max(len(proxy_manager.available_proxies), 1) if proxy_manager.has_proxies else 1
     last_error = None
 
@@ -361,18 +376,39 @@ async def google_play_reviews(
                 lang=language,
                 proxies=proxy,
             )
-            reviews_list, next_token = await client.areviews(
-                app_id=app_id,
-                lang=language,
-                country=country,
-                sort=sort,
-                num=num,
-                filter_rating_num=filter_rating,
-                continuation_token=continuation_token
-            )
+            if filter_rating is None:
+                reviews_list, next_token = await client.areviews(
+                    app_id=app_id,
+                    lang=language,
+                    country=country,
+                    sort=client_sort,
+                    num=num,
+                    pagination_token=continuation_token,
+                )
+                if proxy:
+                    proxy_manager.reset_failed()
+                return ReviewsResponse(reviews=reviews_list, continuation_token=next_token)
+
+            reviews_list = []
+            next_token = continuation_token
+            raw_page_size = max(num, 100)
+
+            while len(reviews_list) < num:
+                page_reviews, next_token = await client.areviews(
+                    app_id=app_id,
+                    lang=language,
+                    country=country,
+                    sort=client_sort,
+                    num=raw_page_size,
+                    pagination_token=next_token,
+                )
+                reviews_list.extend(review for review in page_reviews if review.score == filter_rating)
+                if next_token is None:
+                    break
+
             if proxy:
                 proxy_manager.reset_failed()
-            return ReviewsResponse(reviews=reviews_list, continuation_token=next_token)
+            return ReviewsResponse(reviews=reviews_list[:num], continuation_token=next_token)
 
         except Exception as e:
             last_error = e

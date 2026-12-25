@@ -16,6 +16,7 @@ from server import (
     google_play_list,
     google_play_app,
     google_play_reviews,
+    ReviewSort,
     get_google_play_languages,
     get_google_play_countries,
     get_google_play_countries_with_languages,
@@ -289,30 +290,56 @@ class TestReviews:
                 country="us",
                 language="en",
                 app_id="com.example.app",
-                sort=Sort.NEWEST,
+                sort=ReviewSort.NEWEST,
                 num=100
             )
 
             assert len(result.reviews) == 1
             assert result.reviews[0].user_name == "John Doe"
             assert result.continuation_token == "next_token"
+            mock_instance.areviews.assert_called_once_with(
+                app_id="com.example.app",
+                lang="en",
+                country="us",
+                sort=Sort.NEWEST,
+                num=100,
+                pagination_token=None,
+            )
 
     @pytest.mark.asyncio
     async def test_google_play_reviews_with_filter(self, mock_proxy_manager):
         """Test reviews with rating filter"""
         with patch('server.GooglePlayClient') as MockClient:
             mock_instance = MockClient.return_value
-            mock_instance.areviews = AsyncMock(return_value=([], None))
+            mock_instance.areviews = AsyncMock(side_effect=[
+                (
+                    [
+                        Review(id="review1", user_name="User One", score=4, text="Okay"),
+                        Review(id="review2", user_name="User Two", score=5, text="Great"),
+                    ],
+                    "next_token",
+                ),
+                (
+                    [
+                        Review(id="review3", user_name="User Three", score=5, text="Excellent"),
+                    ],
+                    None,
+                ),
+            ])
 
             result = await google_play_reviews(
                 country="us",
                 language="en",
                 app_id="com.example.app",
+                sort=ReviewSort.NEWEST,
+                num=2,
                 filter_rating=5
             )
 
-            assert result.reviews == []
+            assert len(result.reviews) == 2
+            assert [review.user_name for review in result.reviews] == ["User Two", "User Three"]
             assert result.continuation_token is None
+            assert mock_instance.areviews.await_count == 2
 
     @pytest.mark.asyncio
     async def test_google_play_reviews_invalid_rating(self, mock_proxy_manager):
@@ -392,9 +419,7 @@ class TestReferenceData:
         """Test getting available sort orders"""
         result = await get_google_play_sort_orders()
         assert isinstance(result, list)
-        assert "NEWEST" in result
-        assert "RATING" in result
-        assert "HELPFULNESS" in result
+        assert result == [ReviewSort.NEWEST.value, ReviewSort.RATING.value, ReviewSort.HELPFULNESS.value]
 
     @pytest.mark.asyncio
     async def test_get_google_play_age_filters(self):

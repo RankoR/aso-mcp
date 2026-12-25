@@ -161,7 +161,7 @@ Get user reviews for a specific app with pagination support.
 - `country` (string) - Country code
 - `language` (string) - Language code
 - `app_id` (string) - App package ID
-- `sort` (string, optional) - Sort order: "newest", "rating", or "helpfulness" (default: "newest")
+- `sort` (string, optional) - Sort order: `NEWEST`, `RATING`, or `HELPFULNESS` (default: `NEWEST`)
 - `num` (integer, optional) - Number of reviews (default: 100)
 - `filter_rating` (integer, optional) - Filter by rating (1-5)
 - `continuation_token` (string, optional) - Token for fetching next page
