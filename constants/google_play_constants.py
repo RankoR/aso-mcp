@@ -271,14 +271,234 @@ GOOGLE_PLAY_COUNTRIES_WITH_LANGUAGES: List[GooglePlayCountryWithLanguages] = [
         country_code='pk',
         language_codes=['ur']
     ),  # Pakistan: Urdu
+    GooglePlayCountryWithLanguages(
+        country_code='ae',
+        language_codes=['ar', 'en']
+    ),  # United Arab Emirates
+    GooglePlayCountryWithLanguages(
+        country_code='ar',
+        language_codes=['es']
+    ),  # Argentina
+    GooglePlayCountryWithLanguages(
+        country_code='at',
+        language_codes=['de']
+    ),  # Austria
+    GooglePlayCountryWithLanguages(
+        country_code='be',
+        language_codes=['nl', 'fr', 'de']
+    ),  # Belgium
+    GooglePlayCountryWithLanguages(
+        country_code='bh',
+        language_codes=['ar']
+    ),  # Bahrain
+    GooglePlayCountryWithLanguages(
+        country_code='bo',
+        language_codes=['es']
+    ),  # Bolivia
+    GooglePlayCountryWithLanguages(
+        country_code='ch',
+        language_codes=['de', 'fr', 'it']
+    ),  # Switzerland
+    GooglePlayCountryWithLanguages(
+        country_code='ci',
+        language_codes=['fr']
+    ),  # Côte d'Ivoire
+    GooglePlayCountryWithLanguages(
+        country_code='cl',
+        language_codes=['es']
+    ),  # Chile
+    GooglePlayCountryWithLanguages(
+        country_code='cm',
+        language_codes=['fr', 'en']
+    ),  # Cameroon
+    GooglePlayCountryWithLanguages(
+        country_code='co',
+        language_codes=['es']
+    ),  # Colombia
+    GooglePlayCountryWithLanguages(
+        country_code='cr',
+        language_codes=['es']
+    ),  # Costa Rica
+    GooglePlayCountryWithLanguages(
+        country_code='cy',
+        language_codes=['el']
+    ),  # Cyprus
+    GooglePlayCountryWithLanguages(
+        country_code='do',
+        language_codes=['es']
+    ),  # Dominican Republic
+    GooglePlayCountryWithLanguages(
+        country_code='dz',
+        language_codes=['ar', 'fr']
+    ),  # Algeria
+    GooglePlayCountryWithLanguages(
+        country_code='ec',
+        language_codes=['es']
+    ),  # Ecuador
+    GooglePlayCountryWithLanguages(
+        country_code='eg',
+        language_codes=['ar']
+    ),  # Egypt
+    GooglePlayCountryWithLanguages(
+        country_code='gh',
+        language_codes=['en']
+    ),  # Ghana
+    GooglePlayCountryWithLanguages(
+        country_code='gt',
+        language_codes=['es']
+    ),  # Guatemala
+    GooglePlayCountryWithLanguages(
+        country_code='hn',
+        language_codes=['es']
+    ),  # Honduras
+    GooglePlayCountryWithLanguages(
+        country_code='ie',
+        language_codes=['en']
+    ),  # Ireland
+    GooglePlayCountryWithLanguages(
+        country_code='iq',
+        language_codes=['ar']
+    ),  # Iraq
+    GooglePlayCountryWithLanguages(
+        country_code='jm',
+        language_codes=['en']
+    ),  # Jamaica
+    GooglePlayCountryWithLanguages(
+        country_code='jo',
+        language_codes=['ar']
+    ),  # Jordan
+    GooglePlayCountryWithLanguages(
+        country_code='kw',
+        language_codes=['ar']
+    ),  # Kuwait
+    GooglePlayCountryWithLanguages(
+        country_code='lb',
+        language_codes=['ar']
+    ),  # Lebanon
+    GooglePlayCountryWithLanguages(
+        country_code='li',
+        language_codes=['de']
+    ),  # Liechtenstein
+    GooglePlayCountryWithLanguages(
+        country_code='lu',
+        language_codes=['fr', 'de']
+    ),  # Luxembourg
+    GooglePlayCountryWithLanguages(
+        country_code='ly',
+        language_codes=['ar']
+    ),  # Libya
+    GooglePlayCountryWithLanguages(
+        country_code='ma',
+        language_codes=['ar', 'fr']
+    ),  # Morocco
+    GooglePlayCountryWithLanguages(
+        country_code='md',
+        language_codes=['ro']
+    ),  # Moldova
+    GooglePlayCountryWithLanguages(
+        country_code='me',
+        language_codes=['sr']
+    ),  # Montenegro
+    GooglePlayCountryWithLanguages(
+        country_code='mo',
+        language_codes=['zh']
+    ),  # Macao
+    GooglePlayCountryWithLanguages(
+        country_code='mt',
+        language_codes=['en']
+    ),  # Malta
+    GooglePlayCountryWithLanguages(
+        country_code='ng',
+        language_codes=['en']
+    ),  # Nigeria
+    GooglePlayCountryWithLanguages(
+        country_code='ni',
+        language_codes=['es']
+    ),  # Nicaragua
+    GooglePlayCountryWithLanguages(
+        country_code='nz',
+        language_codes=['en']
+    ),  # New Zealand
+    GooglePlayCountryWithLanguages(
+        country_code='om',
+        language_codes=['ar']
+    ),  # Oman
+    GooglePlayCountryWithLanguages(
+        country_code='pa',
+        language_codes=['es']
+    ),  # Panama
+    GooglePlayCountryWithLanguages(
+        country_code='pe',
+        language_codes=['es']
+    ),  # Peru
+    GooglePlayCountryWithLanguages(
+        country_code='pr',
+        language_codes=['es', 'en']
+    ),  # Puerto Rico
+    GooglePlayCountryWithLanguages(
+        country_code='py',
+        language_codes=['es']
+    ),  # Paraguay
+    GooglePlayCountryWithLanguages(
+        country_code='qa',
+        language_codes=['ar']
+    ),  # Qatar
+    GooglePlayCountryWithLanguages(
+        country_code='sn',
+        language_codes=['fr']
+    ),  # Senegal
+    GooglePlayCountryWithLanguages(
+        country_code='sv',
+        language_codes=['es']
+    ),  # El Salvador
+    GooglePlayCountryWithLanguages(
+        country_code='tn',
+        language_codes=['ar', 'fr']
+    ),  # Tunisia
+    GooglePlayCountryWithLanguages(
+        country_code='tz',
+        language_codes=['sw', 'en']
+    ),  # Tanzania
+    GooglePlayCountryWithLanguages(
+        country_code='ug',
+        language_codes=['en', 'sw']
+    ),  # Uganda
+    GooglePlayCountryWithLanguages(
+        country_code='uy',
+        language_codes=['es']
+    ),  # Uruguay
+    GooglePlayCountryWithLanguages(
+        country_code='ve',
+        language_codes=['es']
+    ),  # Venezuela
+    GooglePlayCountryWithLanguages(
+        country_code='ye',
+        language_codes=['ar']
+    ),  # Yemen
+    GooglePlayCountryWithLanguages(
+        country_code='zm',
+        language_codes=['en']
+    ),  # Zambia
+    GooglePlayCountryWithLanguages(
+        country_code='zw',
+        language_codes=['en']
+    ),  # Zimbabwe
 ]
 
-GOOGLE_PLAY_COUNTRIES: List[str] = list(
-    set(item.country_code for item in GOOGLE_PLAY_COUNTRIES_WITH_LANGUAGES)
-)
+# All countries where Google Play offers apps, from the `countries` of popular apps.
+GOOGLE_PLAY_COUNTRIES: List[str] = """
+    ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt
+    bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh
+    er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht
+    hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kr kw ky kz la lb lc li lk lr ls lt
+    lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl
+    no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh
+    si sj sk sl sm sn so sr ss st sv sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy
+    uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw
+""".split()
 
-GOOGLE_PLAY_LANGUAGES: List[str] = list(
-    set(lang for item in GOOGLE_PLAY_COUNTRIES_WITH_LANGUAGES for lang in item.language_codes)
+GOOGLE_PLAY_LANGUAGES: List[str] = sorted(
+    {lang for item in GOOGLE_PLAY_COUNTRIES_WITH_LANGUAGES for lang in item.language_codes}
 )
 
 # Metadata length limits (not in library)
