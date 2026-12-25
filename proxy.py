@@ -1,7 +1,7 @@
 import logging
 import os
 import random
-from typing import Optional, Dict, List, Set
+from typing import Collection, Optional, Dict, List, Set
 
 logger = logging.getLogger(__name__)
 
@@ -40,28 +40,35 @@ class ProxyManager:
         return len(self._proxies) > 0
 
     @property
+    def proxies(self) -> List[str]:
+        """Get list of all configured proxies."""
+        return list(self._proxies)
+
+    @property
     def available_proxies(self) -> List[str]:
         """Get list of proxies that haven't failed recently."""
         return [p for p in self._proxies if p not in self._failed_proxies]
 
-    def get_random_proxy(self) -> Optional[Dict[str, str]]:
+    def get_random_proxy(self, exclude: Collection[str] = ()) -> Optional[Dict[str, str]]:
         """
         Get a random proxy from the pool.
-        Returns None if no proxies are configured or all have failed.
+        Returns None if no proxies are configured.
+        :param exclude: Proxy URLs that the caller has already tried
         """
         if not self.has_proxies:
             return None
 
-        available = self.available_proxies
-
         # If all proxies have failed, reset and try again
-        if not available:
+        if not self.available_proxies:
             logger.warning("All proxies failed, resetting failed list")
             self._failed_proxies.clear()
-            available = self._proxies
 
-        proxy_url = random.choice(available)
-        return {"https": proxy_url}
+        candidates = (
+            [p for p in self.available_proxies if p not in exclude]
+            or [p for p in self._proxies if p not in exclude]
+            or self._proxies
+        )
+        return {"https": random.choice(candidates)}
 
     def mark_failed(self, proxy: Optional[Dict[str, str]]) -> None:
         """Mark a proxy as failed."""
@@ -70,10 +77,10 @@ class ProxyManager:
             self._failed_proxies.add(proxy_url)
             logger.debug(f"Marked proxy as failed: {self._mask_proxy(proxy_url)}")
 
-    def reset_failed(self) -> None:
-        """Reset the list of failed proxies."""
-        self._failed_proxies.clear()
-        logger.debug("Reset failed proxies list")
+    def mark_working(self, proxy: Optional[Dict[str, str]]) -> None:
+        """Clear the failed mark of a proxy. The marks of the other proxies stay."""
+        if proxy and "https" in proxy:
+            self._failed_proxies.discard(proxy["https"])
 
     @staticmethod
     def _mask_proxy(proxy_url: str) -> str:
