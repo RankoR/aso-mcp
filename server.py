@@ -137,7 +137,8 @@ async def get_google_play_rating_filters() -> List[int]:
 
 @mcp.tool(
     name="google-play-suggest",
-    description="Get keywords suggestions for the given keyword in Google Play Store",
+    description="Get keywords suggestions for the given keyword in Google Play Store. "
+                "For more than one keyword use google-play-suggest-bulk",
     structured_output=True
 )
 async def google_play_suggest(country: str, language: str, keyword: str) -> List[str]:
@@ -235,7 +236,8 @@ async def google_play_keyword_rankings(
 
 @mcp.tool(
     name="google-play-search",
-    description="Search for apps in Google Play Store",
+    description="Search for apps in Google Play Store. "
+                "To find the positions of known apps use google-play-keyword-rankings",
     structured_output=True
 )
 async def google_play_search(
@@ -362,7 +364,8 @@ async def google_play_developer_apps(
 
 @mcp.tool(
     name="google-play-app",
-    description="Get detailed information about a specific app",
+    description="Get detailed information about a specific app. For more than one app use google-play-apps, "
+                "and for more than one country or language google-play-app-locales",
     structured_output=True
 )
 async def google_play_app(

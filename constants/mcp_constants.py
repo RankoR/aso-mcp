@@ -4,6 +4,17 @@ from constants.google_play_constants import MAX_GOOGLE_PLAY_TITLE_LENGTH, MAX_GO
 MCP_SERVER_INSTRUCTIONS = f"""
 This server provides tools for App Store Optimization (ASO) research in Google Play Store.
 
+## Several Items
+
+For more than one app, keyword or locale make one call of a bulk tool, not a call for each item:
+
+- several apps: `google-play-apps`, not `google-play-app`
+- one app in several countries or languages: `google-play-app-locales`, not `google-play-app`
+- suggestions for several keywords: `google-play-suggest-bulk`, not `google-play-suggest`
+- positions of apps for keywords: `google-play-keyword-rankings`, not `google-play-search`
+
+An item that fails has an `error` in its place, and the other items are still returned.
+
 ## Reference Data
 
 **Localization:**
@@ -48,9 +59,6 @@ Fields without a value are left out of all results.
 - `google-play-keyword-rankings(countries, language, app_ids, keywords, depth?)` - positions of apps in the search results
 
 Pass a partial or a full keyword to get autocomplete suggestions. Example: "calc" → ["calculator", "calculator pro", ...]
-
-Use the tools for several apps, keywords or locales instead of repeated single calls. An item that fails has an
-`error` in its place, and the other items are still returned.
 
 ## Metadata Validation
 

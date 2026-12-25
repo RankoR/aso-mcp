@@ -455,6 +455,21 @@ class TestMcpRegistration:
             assert t.description, f"{t.name} has no description"
             assert t.input_schema, f"{t.name} has no input schema"
 
+    @pytest.mark.parametrize("single, bulk", [
+        ("google-play-app", "google-play-apps"),
+        ("google-play-app", "google-play-app-locales"),
+        ("google-play-suggest", "google-play-suggest-bulk"),
+        ("google-play-search", "google-play-keyword-rankings"),
+    ])
+    async def test_single_tools_point_to_the_bulk_tools(self, single, bulk):
+        descriptions = {tool.name: tool.description for tool in await mcp.list_tools()}
+        assert bulk in descriptions[single].replace(",", "").split()
+        assert f"`{bulk}`, not `{single}`" in mcp.instructions
+
+    async def test_instructions_fit_the_limit_of_claude_code(self):
+        # Claude Code cuts longer instructions
+        assert len(mcp.instructions) <= 4096
+
     async def test_instructions_name_every_tool(self):
         for tool in await mcp.list_tools():
             assert f"`{tool.name}(" in mcp.instructions
