@@ -13,8 +13,16 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T")
 Call = Callable[[GooglePlayClient], Awaitable[T]]
 
-# The throttle of the scraper does not slow down parallel calls, so they are limited here
+# For all proxies together. The throttle of the scraper limits the rate, for each client separately
 MAX_PARALLEL_CALLS = 5
+
+# Seconds to wait for Google. The slowest answers take about 2, and with the default of the scraper,
+# 30, each proxy that does not answer would hold up a call for that long
+TIMEOUT = 10
+
+# How often a request is repeated after a timeout, a lost connection or a server error, when there
+# is no other proxy to try
+RETRIES = 2
 
 
 def _can_retry(error: object) -> bool:
@@ -102,7 +110,10 @@ class PlayClient:
     def _client(self, proxy: Optional[Dict[str, str]]) -> GooglePlayClient:
         key = proxy["https"] if proxy else None
         if key not in self._clients:
-            self._clients[key] = GooglePlayClient(proxies=proxy)
+            has_other_proxies = len(self._proxies.proxies) > 1
+            self._clients[key] = GooglePlayClient(
+                proxies=proxy, timeout=TIMEOUT, retries=0 if has_other_proxies else RETRIES
+            )
         return self._clients[key]
 
     def _proxies_to_try(self) -> Iterator[Optional[Dict[str, str]]]:

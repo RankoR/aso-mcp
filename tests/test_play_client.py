@@ -7,7 +7,7 @@ from google_play_scraper import (
     QuotaExceeded,
 )
 
-from play_client import MAX_PARALLEL_CALLS, PlayClient
+from play_client import MAX_PARALLEL_CALLS, RETRIES, TIMEOUT, PlayClient
 from proxy import ProxyManager
 
 PROXIES = ["http://a:1", "http://b:1", "http://c:1"]
@@ -19,6 +19,7 @@ class Pool:
     def __init__(self, monkeypatch, proxies):
         monkeypatch.setenv("ASO_MCP_PROXIES", ",".join(proxies))
         self.created = []
+        self.options = []
         self.scrapers = {
             proxy: create_autospec(GooglePlayClient, instance=True) for proxy in proxies or [None]
         }
@@ -28,9 +29,10 @@ class Pool:
         self.manager = ProxyManager()
         self.client = PlayClient(self.manager)
 
-    def _create(self, proxies=None):
+    def _create(self, proxies=None, **options):
         key = proxies["https"] if proxies else None
         self.created.append(key)
+        self.options.append(options)
         return self.scrapers[key]
 
     async def suggest(self):
@@ -60,6 +62,14 @@ class TestCall:
         with pytest.raises(NetworkError):
             await p.suggest()
         assert p.scrapers[None].asuggest.await_count == 1
+
+    @pytest.mark.parametrize("proxies, retries", [
+        ([], RETRIES), (PROXIES[:1], RETRIES), (PROXIES, 0),
+    ])
+    async def test_repeats_a_request_only_without_another_proxy(self, pool, proxies, retries):
+        p = pool(proxies)
+        await p.suggest()
+        assert p.options == [{"timeout": TIMEOUT, "retries": retries}]
 
     @pytest.mark.parametrize("error", [
         NetworkError("lost"), QuotaExceeded("blocked"), HttpStatusError(302), HttpStatusError(403),

@@ -53,7 +53,7 @@ dev = [
 requires-dist = [
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "mcp", extras = ["cli"], specifier = ">=2.0.0" },
-    { name = "play-store-scraper-ng", specifier = ">=0.2.0,<0.3" },
+    { name = "play-store-scraper-ng", specifier = ">=0.3.0,<0.4" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23.0" },
     { name = "pytest-mock", marker = "extra == 'dev'", specifier = ">=3.12.0" },
@@ -406,15 +406,15 @@ wheels = [
 
 [[package]]
 name = "play-store-scraper-ng"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2f/cb/a98f177f5e0fed3902e20f5048a1243fc1d0fc809e7d5c08d919da4bcbf6/play_store_scraper_ng-0.2.0.tar.gz", hash = "sha256:28b670a7ed2f7f69a6d6e60b4b92f78c9ebfc87d2544eabc33189e3ddd267475", size = 57608, upload-time = "2026-12-25T18:39:05.608Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/72/05/c8858a6b9520666807d4b4d4e42b901e7a4895a597d924bda2a9401e1588/play_store_scraper_ng-0.3.0.tar.gz", hash = "sha256:cb89e00b77093e172488d4d85079e673a9f709cbb173cdfdf85e70a900179fac", size = 65829, upload-time = "2026-12-25T23:36:05.357Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/68/8522270d784b2cae25885e3f94bcc12947ffe34e253e9d9a9e7829e9b3a8/play_store_scraper_ng-0.2.0-py3-none-any.whl", hash = "sha256:e89b19efb6f8881ef995fea441b1a7a12db071dce93174c1fdf72825d2bd7661", size = 67427, upload-time = "2026-12-25T18:39:04.047Z" },
+    { url = "https://files.pythonhosted.org/packages/be/d4/00f26c3d7ccd1f861140d9453230765e54223c87d1fe9438abe4a2ea286e/play_store_scraper_ng-0.3.0-py3-none-any.whl", hash = "sha256:a345550d8dcc36f6f5e35281812d6290e7d35de652665ae6265bfcf51a678405", size = 76069, upload-time = "2026-12-25T23:36:04.17Z" },
 ]
 
 [[package]]

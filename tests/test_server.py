@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 
 import pytest
 from google_play_scraper import (
@@ -240,6 +241,14 @@ class TestApp:
         # An app without permissions is not the same as permissions that were not requested
         assert app["permissions"] == []
         assert not {"description", "icon", "developer_email"} & app.keys()
+
+    async def test_dates_and_missing_numbers(self, play, scraper):
+        released = datetime(2010, 10, 18, 20, 58, 53, tzinfo=timezone.utc)
+        scraper.aapp.return_value = AppDetails(app_id="new", title="New", released_at=released)
+        app = await call("google-play-app", **US, app_id="new")
+        assert app["released_at"] == "2010-10-18T20:58:53Z"
+        # Without ratings yet, which is not the same as zero
+        assert not {"ratings", "reviews", "histogram", "max_installs"} & app.keys()
 
     async def test_missing_app(self, play, scraper):
         scraper.aapp.side_effect = AppNotFound("App not found: x")
