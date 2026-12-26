@@ -7,7 +7,7 @@ from google_play_scraper import (
     QuotaExceeded,
 )
 
-from play_client import MAX_PARALLEL_CALLS, PlayClient
+from play_client import MAX_PARALLEL_CALLS, RETRIES, TIMEOUT, PlayClient
 from proxy import ProxyManager
 
 PROXIES = ["http://a:1", "http://b:1", "http://c:1"]
@@ -19,18 +19,23 @@ class Pool:
     def __init__(self, monkeypatch, proxies):
         monkeypatch.setenv("ASO_MCP_PROXIES", ",".join(proxies))
         self.created = []
+        self.options = []
         self.scrapers = {
             proxy: create_autospec(GooglePlayClient, instance=True) for proxy in proxies or [None]
         }
-        monkeypatch.setattr("play_client.GooglePlayClient", self._create)
+        # Accepts only the options of the real client
+        monkeypatch.setattr(
+            "play_client.GooglePlayClient", create_autospec(GooglePlayClient, side_effect=self._create)
+        )
         # Use the proxies in the configured order
         monkeypatch.setattr("proxy.random.choice", lambda items: items[0])
         self.manager = ProxyManager()
         self.client = PlayClient(self.manager)
 
-    def _create(self, proxies=None):
+    def _create(self, proxies=None, **options):
         key = proxies["https"] if proxies else None
         self.created.append(key)
+        self.options.append(options)
         return self.scrapers[key]
 
     async def suggest(self):
@@ -54,12 +59,20 @@ class TestCall:
         assert await p.suggest() == ["x"]
         assert p.created == [None]
 
-    async def test_without_proxies_there_is_one_attempt(self, pool):
+    async def test_without_proxies_calls_the_scraper_once(self, pool):
         p = pool()
         p.scrapers[None].asuggest.side_effect = NetworkError("lost")
         with pytest.raises(NetworkError):
             await p.suggest()
         assert p.scrapers[None].asuggest.await_count == 1
+
+    @pytest.mark.parametrize("proxies, retries", [
+        ([], RETRIES), (PROXIES[:1], RETRIES), (PROXIES, 0),
+    ])
+    async def test_repeats_a_request_only_without_another_proxy(self, pool, proxies, retries):
+        p = pool(proxies)
+        await p.suggest()
+        assert p.options == [{"timeout": TIMEOUT, "retries": retries}]
 
     @pytest.mark.parametrize("error", [
         NetworkError("lost"), QuotaExceeded("blocked"), HttpStatusError(302), HttpStatusError(403),
@@ -106,6 +119,14 @@ class TestCall:
         assert await p.suggest() == ["y"]
         assert p.manager.available_proxies == PROXIES[:2]
 
+    async def test_a_repeated_proxy_is_not_another_one(self, pool):
+        p = pool(PROXIES[:1] * 2)
+        p.scrapers["http://a:1"].asuggest.side_effect = NetworkError("lost")
+        with pytest.raises(NetworkError):
+            await p.suggest()
+        assert p.scrapers["http://a:1"].asuggest.await_count == 1
+        assert p.options == [{"timeout": TIMEOUT, "retries": RETRIES}]
+
 
 class TestCallAll:
     async def test_keeps_the_order_and_the_errors(self, pool):
@@ -129,13 +150,31 @@ class TestCallAll:
         await asyncio.gather(p.client.call_all([call] * 20), p.client.call_all([call] * 20))
         assert peak == MAX_PARALLEL_CALLS
 
-    async def test_stops_when_google_blocks(self, pool):
+    @pytest.mark.parametrize("error", [QuotaExceeded("blocked"), NetworkError("lost")])
+    async def test_stops_when_google_blocks_or_does_not_answer(self, pool, error):
         p = pool()
-        p.scrapers[None].asuggest.side_effect = QuotaExceeded("blocked")
+        p.scrapers[None].asuggest.side_effect = error
         result = await p.client.call_all([lambda client: client.asuggest(term="x")] * 30)
         assert len(result) == 30
-        assert all(isinstance(item, QuotaExceeded) for item in result)
+        assert all(item is error for item in result)
         assert p.scrapers[None].asuggest.await_count <= MAX_PARALLEL_CALLS
+
+    async def test_keeps_finished_results_and_passes_on_the_first_error(self, pool):
+        p = pool()
+        first, second = NetworkError("first"), NetworkError("second")
+        # The calls that run at the same time. No other one may start after the errors
+        answers = [["a"], ["b"], ["c"], first, second]
+        remaining = iter(answers)
+
+        async def call(client):
+            answer = next(remaining)
+            await asyncio.sleep(0)
+            if isinstance(answer, NetworkError):
+                raise answer
+            return answer
+
+        assert len(answers) == MAX_PARALLEL_CALLS
+        assert await p.client.call_all([call] * 8) == answers + [first] * 3
 
     async def test_raises_an_invalid_argument(self, pool):
         p = pool()

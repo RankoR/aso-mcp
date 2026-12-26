@@ -403,9 +403,12 @@ export ASO_MCP_PROXIES="http://proxy1:8080,http://proxy2:8080,http://user:pass@p
 1. On each request, a random proxy is selected from the pool
 2. If the connection fails or Google blocks the request, the proxy is marked as failed and a different proxy is tried.
    Other errors, such as a missing app, are returned at once
-3. Failed proxies are avoided until all proxies have failed
-4. When all proxies fail, the failed list resets and rotation starts over
-5. Credentials in proxy URLs are masked in logs for security
+3. A proxy that does not answer within 10 seconds has failed too
+4. Failed proxies are avoided until all proxies have failed
+5. When all proxies fail, the failed list resets and rotation starts over
+6. Without proxies, or with only one, a request is repeated up to 2 times after a timeout, a lost connection
+   or a server error, but not when Google blocks it
+7. Credentials in proxy URLs are masked in logs for security
 
 ### Supported Proxy Formats
 

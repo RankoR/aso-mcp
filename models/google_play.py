@@ -97,6 +97,7 @@ class AppInfo(CompactModel):
     content_rating: Optional[str] = None
     children: Optional[Dict[str, Any]] = None
     released: Optional[str] = None
+    released_at: Optional[datetime] = None
     updated: Optional[datetime] = None
     version: Optional[str] = None
     android_version: Optional[str] = None

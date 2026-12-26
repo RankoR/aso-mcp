@@ -31,7 +31,8 @@ class ProxyManager:
             logger.debug(f"No proxies configured ({PROXY_ENV_VAR} not set)")
             return
 
-        self._proxies = [p.strip() for p in proxy_env.split(",") if p.strip()]
+        # A repeated address would look like another proxy to try
+        self._proxies = list(dict.fromkeys(p.strip() for p in proxy_env.split(",") if p.strip()))
         logger.info(f"Loaded {len(self._proxies)} proxies from {PROXY_ENV_VAR}")
 
     @property

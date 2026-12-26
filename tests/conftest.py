@@ -18,6 +18,8 @@ def play(monkeypatch, scraper):
     """Make the tools use the mocked scraper and no proxies"""
     monkeypatch.delenv("ASO_MCP_PROXIES", raising=False)
     client = PlayClient(ProxyManager())
-    monkeypatch.setattr("play_client.GooglePlayClient", lambda **kwargs: scraper)
+    monkeypatch.setattr(
+        "play_client.GooglePlayClient", create_autospec(GooglePlayClient, return_value=scraper)
+    )
     monkeypatch.setattr("server.play_client", client)
     return client

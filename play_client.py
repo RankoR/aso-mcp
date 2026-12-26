@@ -13,8 +13,16 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T")
 Call = Callable[[GooglePlayClient], Awaitable[T]]
 
-# The throttle of the scraper does not slow down parallel calls, so they are limited here
+# Calls that run at the same time, through all proxies together
 MAX_PARALLEL_CALLS = 5
+
+# Seconds to wait for Google. The slowest answers take about 2, and with the default of the scraper,
+# 30, each proxy that does not answer would hold up a call for that long
+TIMEOUT = 10
+
+# How often a request is repeated after a timeout, a lost connection or a server error, when there
+# is no other proxy to try
+RETRIES = 2
 
 
 def _can_retry(error: object) -> bool:
@@ -57,22 +65,23 @@ class PlayClient:
         """
         Run calls in parallel. The result has the error in place of a call that failed.
 
-        When Google blocks the requests, the calls that have not started yet get the same error,
-        because more requests would only make the block longer.
+        When Google blocks the requests or does not answer, the calls that have not started yet get
+        the same error. More requests would only make a block longer, and without a connection each
+        call would first wait for all its attempts.
         """
         slots = asyncio.Semaphore(MAX_PARALLEL_CALLS)
-        block: Optional[QuotaExceeded] = None
+        stop: Union[NetworkError, QuotaExceeded, None] = None
 
         async def run(call: Call[T]) -> Union[T, GooglePlayError]:
-            nonlocal block
+            nonlocal stop
             async with slots:
-                if block:
-                    return block
+                if stop:
+                    return stop
                 try:
                     return await self.call(call)
                 except GooglePlayError as error:
-                    if isinstance(error, QuotaExceeded):
-                        block = error
+                    if isinstance(error, (NetworkError, QuotaExceeded)):
+                        stop = stop or error
                     return error
 
         return await asyncio.gather(*(run(call) for call in calls))
@@ -102,7 +111,10 @@ class PlayClient:
     def _client(self, proxy: Optional[Dict[str, str]]) -> GooglePlayClient:
         key = proxy["https"] if proxy else None
         if key not in self._clients:
-            self._clients[key] = GooglePlayClient(proxies=proxy)
+            has_other_proxies = len(self._proxies.proxies) > 1
+            self._clients[key] = GooglePlayClient(
+                proxies=proxy, timeout=TIMEOUT, retries=0 if has_other_proxies else RETRIES
+            )
         return self._clients[key]
 
     def _proxies_to_try(self) -> Iterator[Optional[Dict[str, str]]]:
