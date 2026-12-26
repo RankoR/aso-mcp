@@ -159,6 +159,23 @@ class TestCallAll:
         assert all(item is error for item in result)
         assert p.scrapers[None].asuggest.await_count <= MAX_PARALLEL_CALLS
 
+    async def test_keeps_finished_results_and_passes_on_the_first_error(self, pool):
+        p = pool()
+        first, second = NetworkError("first"), NetworkError("second")
+        # The calls that run at the same time. No other one may start after the errors
+        answers = [["a"], ["b"], ["c"], first, second]
+        remaining = iter(answers)
+
+        async def call(client):
+            answer = next(remaining)
+            await asyncio.sleep(0)
+            if isinstance(answer, NetworkError):
+                raise answer
+            return answer
+
+        assert len(answers) == MAX_PARALLEL_CALLS
+        assert await p.client.call_all([call] * 8) == answers + [first] * 3
+
     async def test_raises_an_invalid_argument(self, pool):
         p = pool()
         p.scrapers[None].asuggest.side_effect = ValueError("term cannot be empty")

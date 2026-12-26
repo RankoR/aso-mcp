@@ -81,7 +81,7 @@ class PlayClient:
                     return await self.call(call)
                 except GooglePlayError as error:
                     if isinstance(error, (NetworkError, QuotaExceeded)):
-                        stop = error
+                        stop = stop or error
                     return error
 
         return await asyncio.gather(*(run(call) for call in calls))
