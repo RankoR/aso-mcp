@@ -23,7 +23,10 @@ class Pool:
         self.scrapers = {
             proxy: create_autospec(GooglePlayClient, instance=True) for proxy in proxies or [None]
         }
-        monkeypatch.setattr("play_client.GooglePlayClient", self._create)
+        # Accepts only the options of the real client
+        monkeypatch.setattr(
+            "play_client.GooglePlayClient", create_autospec(GooglePlayClient, side_effect=self._create)
+        )
         # Use the proxies in the configured order
         monkeypatch.setattr("proxy.random.choice", lambda items: items[0])
         self.manager = ProxyManager()
@@ -56,7 +59,7 @@ class TestCall:
         assert await p.suggest() == ["x"]
         assert p.created == [None]
 
-    async def test_without_proxies_there_is_one_attempt(self, pool):
+    async def test_without_proxies_calls_the_scraper_once(self, pool):
         p = pool()
         p.scrapers[None].asuggest.side_effect = NetworkError("lost")
         with pytest.raises(NetworkError):
@@ -116,6 +119,14 @@ class TestCall:
         assert await p.suggest() == ["y"]
         assert p.manager.available_proxies == PROXIES[:2]
 
+    async def test_a_repeated_proxy_is_not_another_one(self, pool):
+        p = pool(PROXIES[:1] * 2)
+        p.scrapers["http://a:1"].asuggest.side_effect = NetworkError("lost")
+        with pytest.raises(NetworkError):
+            await p.suggest()
+        assert p.scrapers["http://a:1"].asuggest.await_count == 1
+        assert p.options == [{"timeout": TIMEOUT, "retries": RETRIES}]
+
 
 class TestCallAll:
     async def test_keeps_the_order_and_the_errors(self, pool):
@@ -139,12 +150,13 @@ class TestCallAll:
         await asyncio.gather(p.client.call_all([call] * 20), p.client.call_all([call] * 20))
         assert peak == MAX_PARALLEL_CALLS
 
-    async def test_stops_when_google_blocks(self, pool):
+    @pytest.mark.parametrize("error", [QuotaExceeded("blocked"), NetworkError("lost")])
+    async def test_stops_when_google_blocks_or_does_not_answer(self, pool, error):
         p = pool()
-        p.scrapers[None].asuggest.side_effect = QuotaExceeded("blocked")
+        p.scrapers[None].asuggest.side_effect = error
         result = await p.client.call_all([lambda client: client.asuggest(term="x")] * 30)
         assert len(result) == 30
-        assert all(isinstance(item, QuotaExceeded) for item in result)
+        assert all(item is error for item in result)
         assert p.scrapers[None].asuggest.await_count <= MAX_PARALLEL_CALLS
 
     async def test_raises_an_invalid_argument(self, pool):

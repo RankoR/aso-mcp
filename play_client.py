@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T")
 Call = Callable[[GooglePlayClient], Awaitable[T]]
 
-# For all proxies together. The throttle of the scraper limits the rate, for each client separately
+# Calls that run at the same time, through all proxies together
 MAX_PARALLEL_CALLS = 5
 
 # Seconds to wait for Google. The slowest answers take about 2, and with the default of the scraper,
@@ -65,22 +65,23 @@ class PlayClient:
         """
         Run calls in parallel. The result has the error in place of a call that failed.
 
-        When Google blocks the requests, the calls that have not started yet get the same error,
-        because more requests would only make the block longer.
+        When Google blocks the requests or does not answer, the calls that have not started yet get
+        the same error. More requests would only make a block longer, and without a connection each
+        call would first wait for all its attempts.
         """
         slots = asyncio.Semaphore(MAX_PARALLEL_CALLS)
-        block: Optional[QuotaExceeded] = None
+        stop: Union[NetworkError, QuotaExceeded, None] = None
 
         async def run(call: Call[T]) -> Union[T, GooglePlayError]:
-            nonlocal block
+            nonlocal stop
             async with slots:
-                if block:
-                    return block
+                if stop:
+                    return stop
                 try:
                     return await self.call(call)
                 except GooglePlayError as error:
-                    if isinstance(error, QuotaExceeded):
-                        block = error
+                    if isinstance(error, (NetworkError, QuotaExceeded)):
+                        stop = error
                     return error
 
         return await asyncio.gather(*(run(call) for call in calls))
